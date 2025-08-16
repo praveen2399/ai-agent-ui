@@ -1,6 +1,9 @@
 {
-  "name": "agent-uis-vite-template",
+  "name": "ai-agent-ui",
   "version": "0.0.1",
+  "description": "A React-based web application for an AI Testing Agent",
+  "license": "MIT",
+  "author": "Praveen Prasanna Kumar",
   "private": true,
   "type": "module",
   "scripts": {

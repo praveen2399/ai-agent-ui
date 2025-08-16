@@ -1,21 +1,25 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  FileText,
-  Users,
-  ClipboardList,
+  Home,
+  MessageSquare,
+  FilePlus,
+  History,
+  FileDown,
   Settings,
   LogOut,
   Menu,
 } from "lucide-react";
 import { useSidebar } from "../../contexts/SidebarContext";
+import { useNavigate, useLocation } from "react-router-dom";
 interface NavItemProps {
   icon: React.ReactNode;
   label: string;
   isActive?: boolean;
   isCollapsed?: boolean;
   onClick?: () => void;
+  to?: string;
 }
 const NavItem = ({
   icon,
@@ -23,18 +27,36 @@ const NavItem = ({
   isActive,
   isCollapsed,
   onClick,
-}: NavItemProps) => (
-  <button
-    onClick={onClick}
-    className={`
-      w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200
-      ${isActive ? "bg-blue-700 text-white" : "text-gray-600 hover:bg-gray-100"}
-    `}
-  >
-    <div className="min-w-[24px]">{icon}</div>
-    {!isCollapsed && <span className="text-sm font-medium">{label}</span>}
-  </button>
-);
+  to,
+}: NavItemProps) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (to) {
+      navigate(to);
+    }
+    if (onClick) {
+      onClick();
+    }
+  };
+
+  return (
+    <button
+      onClick={handleClick}
+      className={`
+        w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200
+        ${
+          isActive
+            ? "bg-blue-700 text-white"
+            : "text-gray-600 hover:bg-gray-100"
+        }
+      `}
+    >
+      <div className="min-w-[24px]">{icon}</div>
+      {!isCollapsed && <span className="text-sm font-medium">{label}</span>}
+    </button>
+  );
+};
 interface NavGroupProps {
   title: string;
   children: React.ReactNode;
@@ -53,7 +75,10 @@ const NavGroup = ({ title, children, isCollapsed }: NavGroupProps) => (
 export const SideNav = () => {
   const { isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen } =
     useSidebar();
-  const [activeItem, setActiveItem] = useState("exam-results");
+  const location = useLocation();
+
+  // Helper function to check if path is active
+  const isPathActive = (path: string) => location.pathname === path;
   return (
     <>
       {/* Mobile Menu Button */}
@@ -102,36 +127,52 @@ export const SideNav = () => {
         </div>
         {/* Navigation Groups */}
         <div className="overflow-y-auto h-[calc(100vh-4rem)]">
-          <NavGroup title="Main Menu" isCollapsed={isCollapsed}>
+          <NavGroup title="Navigation" isCollapsed={isCollapsed}>
             <NavItem
-              icon={<FileText className="w-5 h-5" />}
-              label="Sub Item 1"
-              isActive={activeItem === "exam-results"}
+              icon={<Home className="w-5 h-5" />}
+              label="Dashboard"
+              isActive={isPathActive("/")}
               isCollapsed={isCollapsed}
-              onClick={() => setActiveItem("exam-results")}
-            />
-            <NavItem
-              icon={<ClipboardList className="w-5 h-5" />}
-              label="Subt Item 2"
-              isActive={activeItem === "point-values"}
-              isCollapsed={isCollapsed}
-              onClick={() => setActiveItem("point-values")}
+              to="/"
             />
           </NavGroup>
-          <NavGroup title="Management" isCollapsed={isCollapsed}>
+          <NavGroup title="AI Testing" isCollapsed={isCollapsed}>
             <NavItem
-              icon={<Users className="w-5 h-5" />}
-              label="Sub Item 1"
-              isActive={activeItem === "student-points"}
+              icon={<MessageSquare className="w-5 h-5" />}
+              label="Start New Chat"
+              isActive={isPathActive("/chat")}
               isCollapsed={isCollapsed}
-              onClick={() => setActiveItem("student-points")}
+              to="/chat"
             />
             <NavItem
-              icon={<Settings className="w-5 h-5" />}
-              label="Sub Item 2"
-              isActive={activeItem === "faculty-submission"}
+              icon={<FilePlus className="w-5 h-5" />}
+              label="Create Prompt"
+              isActive={isPathActive("/prompts")}
               isCollapsed={isCollapsed}
-              onClick={() => setActiveItem("faculty-submission")}
+              to="/prompts"
+            />
+            <NavItem
+              icon={<History className="w-5 h-5" />}
+              label="View History"
+              isActive={isPathActive("/history")}
+              isCollapsed={isCollapsed}
+              to="/history"
+            />
+            <NavItem
+              icon={<FileDown className="w-5 h-5" />}
+              label="Export Report"
+              isActive={isPathActive("/export")}
+              isCollapsed={isCollapsed}
+              to="/history"
+            />
+          </NavGroup>
+          <NavGroup title="Account" isCollapsed={isCollapsed}>
+            <NavItem
+              icon={<Settings className="w-5 h-5" />}
+              label="Settings"
+              isActive={isPathActive("/settings")}
+              isCollapsed={isCollapsed}
+              to="/settings"
             />
           </NavGroup>
           {/* Bottom Section */}
@@ -140,6 +181,7 @@ export const SideNav = () => {
               icon={<LogOut className="w-5 h-5" />}
               label="Logout"
               isCollapsed={isCollapsed}
+              to="/login"
             />
           </div>
         </div>
